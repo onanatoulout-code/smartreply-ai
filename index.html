@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101828">
+<title>SmartReply AI - Smart Communication</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #172033;
+}
+
+header {
+  background: #101828;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span {
+  color: #7c6cff;
+}
+
+select, button, textarea {
+  font-family: inherit;
+}
+
+header select {
+  padding: 9px;
+  border-radius: 8px;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 20px 35px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #6955ed;
+}
+
+.hero p {
+  color: #697386;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: auto;
+}
+
+.container {
+  max-width: 850px;
+  margin: 20px auto 60px;
+  padding: 20px;
+}
+
+.panel {
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.06);
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 10px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 16px;
+  border: 1px solid #dce1eb;
+  border-radius: 12px;
+  resize: vertical;
+  font-size: 15px;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #6955ed;
+}
+
+select {
+  padding: 13px;
+  border: 1px solid #dce1eb;
+  border-radius: 10px;
+  width: 100%;
+  background: white;
+  font-size: 15px;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #6955ed;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.generate:hover {
+  background: #5340d4;
+}
+
+.result {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f7f6ff;
+  border-radius: 12px;
+  display: none;
+}
+
+.result textarea {
+  background: white;
+  min-height: 130px;
+}
+
+.copy {
+  margin-top: 12px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #101828;
+  color: white;
+  cursor: pointer;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.feature {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.feature h3 {
+  margin: 12px 0;
+}
+
+.feature p {
+  color: #697386;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #7b8495;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 18px;
+  }
+  .panel {
+    padding: 19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SmartReply <span>AI</span></div>
+  <select id="language" onchange="changeLanguage()">
+    <option value="fr">🇫🇷 Français</option>
+    <option value="en">🇬🇧 English</option>
+  </select>
+</header>
+
+<section class="hero">
+  <h1 id="title">Répondez plus <span>intelligemment.</span></h1>
+  <p id="subtitle">
+    Transformez vos messages en réponses professionnelles
+    grâce à votre assistant de communication intelligent.
+  </p>
+</section>
+
+<main class="container">
+
+  <div class="panel">
+
+    <label id="messageLabel">Votre message reçu</label>
+
+    <textarea id="message"
+      placeholder="Collez ici le message auquel vous souhaitez répondre..."></textarea>
+
+    <label id="toneLabel">Style de réponse</label>
+
+    <select id="tone">
+      <option value="professional">Professionnel</option>
+      <option value="friendly">Amical</option>
+      <option value="commercial">Commercial</option>
+      <option value="formal">Formel</option>
+    </select>
+
+    <label id="lengthLabel">Longueur de la réponse</label>
+
+    <select id="length">
+      <option value="short">Courte</option>
+      <option value="medium">Moyenne</option>
+      <option value="long">Détaillée</option>
+    </select>
+
+    <button class="generate" id="generate" onclick="generateReply()">
+      ✨ Générer une réponse
+    </button>
+
+    <div class="result" id="result">
+      <label id="resultLabel">Votre réponse</label>
+      <textarea id="reply" readonly></textarea>
+      <button class="copy" onclick="copyReply()" id="copy">
+        Copier la réponse
+      </button>
+    </div>
+
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <h3>⚡ Rapidité</h3>
+      <p>Préparez vos réponses en quelques secondes.</p>
+    </div>
+
+    <div class="feature">
+      <h3>🌍 International</h3>
+      <p>Une interface disponible en français et en anglais.</p>
+    </div>
+
+    <div class="feature">
+      <h3>💼 Professionnel</h3>
+      <p>Adaptez vos réponses à votre communication.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 SmartReply AI. All rights reserved.
+</footer>
+
+<script>
+const translations = {
+  fr: {
+    title: 'Répondez plus <span>intelligemment.</span>',
+    subtitle: 'Transformez vos messages en réponses professionnelles grâce à votre assistant de communication intelligent.',
+    message: 'Votre message reçu',
+    placeholder: 'Collez ici le message auquel vous souhaitez répondre...',
+    tone: 'Style de réponse',
+    length: 'Longueur de la réponse',
+    generate: '✨ Générer une réponse',
+    result: 'Votre réponse',
+    copy: 'Copier la réponse',
+    empty: 'Veuillez saisir un message.',
+    copied: 'Réponse copiée !',
+    demo: 'Version de démonstration : la véritable génération IA sera activée après connexion au serveur.'
+  },
+  en: {
+    title: 'Reply more <span>intelligently.</span>',
+    subtitle: 'Turn your messages into professional replies with your intelligent communication assistant.',
+    message: 'Received message',
+    placeholder: 'Paste the message you want to reply to...',
+    tone: 'Reply style',
+    length: 'Reply length',
+    generate: '✨ Generate a reply',
+    result: 'Your reply',
+    copy: 'Copy reply',
+    empty: 'Please enter a message.',
+    copied: 'Reply copied!',
+    demo: 'Demo version: real AI generation will be activated after connecting the server.'
+  }
+};
+
+function changeLanguage() {
+  const lang = document.getElementById('language').value;
+  const t = translations[lang];
+
+  document.getElementById('title').innerHTML = t.title;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('messageLabel').textContent = t.message;
+  document.getElementById('message').placeholder = t.placeholder;
+  document.getElementById('toneLabel').textContent = t.tone;
+  document.getElementById('lengthLabel').textContent = t.length;
+  document.getElementById('generate').textContent = t.generate;
+  document.getElementById('resultLabel').textContent = t.result;
+  document.getElementById('copy').textContent = t.copy;
+}
+
+function generateReply() {
+  const lang = document.getElementById('language').value;
+  const t = translations[lang];
+  const message = document.getElementById('message').value.trim();
+
+  if (!message) {
+    alert(t.empty);
+    return;
+  }
+
+  const tone = document.getElementById('tone').value;
+  const length = document.getElementById('length').value;
+
+  const replies = {
+    fr: {
+      professional: 'Bonjour,\n\nMerci pour votre message et pour les informations communiquées. Nous avons bien pris connaissance de votre demande et restons à votre disposition pour toute information complémentaire.\n\nCordialement.',
+      friendly: 'Bonjour ! 😊\n\nMerci beaucoup pour votre message ! J’espère que vous allez bien. Je vous remercie pour votre retour et reste disponible pour échanger avec vous.\n\nÀ bientôt !',
+      commercial: 'Bonjour,\n\nMerci de l’intérêt que vous portez à nos services ! Nous serions ravis de vous accompagner et de vous proposer une solution adaptée à vos besoins. N’hésitez pas à nous contacter pour en savoir davantage.\n\nÀ très bientôt !',
+      formal: 'Madame, Monsieur,\n\nNous accusons réception de votre message et vous remercions de nous avoir contactés. Nous restons à votre entière disposition pour tout renseignement complémentaire.\n\nVeuillez agréer nos salutations distinguées.'
+    },
+    en: {
+      professional: 'Hello,\n\nThank you for your message and for sharing this information. We have reviewed your request and remain available should you need any further assistance.\n\nBest regards.',
+      friendly: 'Hello! 😊\n\nThank you so much for your message! I hope you are doing well. I appreciate your feedback and look forward to staying in touch.\n\nTalk soon!',
+      commercial: 'Hello,\n\nThank you for your interest in our services! We would be delighted to help you find a solution that meets your needs. Please feel free to contact us for more information.\n\nLooking forward to hearing from you!',
+      formal: 'Dear Sir or Madam,\n\nWe acknowledge receipt of your message and thank you for contacting us. We remain at your disposal should you require any additional information.\n\nYours faithfully.'
+    }
+  };
+
+  let reply = replies[lang][tone];
+
+  if (length === 'short') {
+    reply = reply.split('\n\n').slice(0, 2).join('\n\n');
+  }
+
+  if (length === 'long') {
+    reply += lang === 'fr'
+      ? '\n\nNous vous remercions encore pour votre confiance et votre intérêt.'
+      : '\n\nThank you again for your trust and interest.';
+  }
+
+  document.getElementById('reply').value = reply;
+  document.getElementById('result').style.display = 'block';
+
+  console.info(t.demo);
+}
+
+async function copyReply() {
+  const text = document.getElementById('reply').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert(translations[document.getElementById('language').value].copied);
+  } catch (e) {
+    document.getElementById('reply').select();
+    document.execCommand('copy');
+    alert(translations[document.getElementById('language').value].copied);
+  }
+}
+</script>
+
+</body>
+</html>
